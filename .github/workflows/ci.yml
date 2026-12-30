@@ -35,8 +35,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      # The first render in a cold runner can take longer than Jest's default 5 s.
       - name: Tests with coverage
-        run: pnpm test --coverage --coverageReporters=lcov --coverageReporters=text-summary --collectCoverageFrom='src/**/*.{js,ts,tsx}'
+        run: pnpm test --testTimeout=30000 --coverage --coverageReporters=lcov --coverageReporters=text-summary --collectCoverageFrom='src/**/*.{js,ts,tsx}'
       - run: pnpm lint
       - run: pnpm typecheck
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
