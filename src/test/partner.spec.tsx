@@ -1,5 +1,10 @@
 import React from 'react'
-import { Alert, AlertButton, NativeModules } from 'react-native'
+import {
+  Alert,
+  AlertButton,
+  NativeModules,
+  PermissionsAndroid,
+} from 'react-native'
 import { LocalDate } from '@js-joda/core'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import notifee, {
@@ -41,6 +46,10 @@ const mockToday = (date: string): void => {
   jest.spyOn(LocalDate, 'now').mockReturnValue(today)
 }
 
+const mockCameraPermission = (result: 'granted' | 'denied'): void => {
+  jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue(result)
+}
+
 const mockScan = jest.fn()
 const press = async (label: string): Promise<void> => {
   fireEvent.press(screen.getByText(label))
@@ -53,6 +62,7 @@ describe('Partner', () => {
     mockToday('2025-01-15')
     jest.spyOn(Alert, 'alert').mockImplementation()
     NativeModules.QrScanner = { scan: mockScan }
+    mockCameraPermission('granted')
     mockCycleStarts.mockReturnValue([{ date: '2025-01-01' }])
     mockPredictedMenses.mockReturnValue([
       ['2025-01-28', '2025-01-29', '2025-01-30'],
@@ -134,14 +144,6 @@ describe('Partner', () => {
     it.each([
       ['an invalid code', () => Promise.resolve('hello'), /not a valid/],
       [
-        'a denied camera permission',
-        () =>
-          Promise.reject(
-            Object.assign(new Error('denied'), { code: 'E_PERMISSION' })
-          ),
-        /allow drip to use the camera/,
-      ],
-      [
         'a scanner error',
         () => Promise.reject(new Error('failed')),
         /did not work/,
@@ -159,6 +161,19 @@ describe('Partner', () => {
       )
       expect(partnerSnapshotObservable.value).toEqual(snapshot)
       expect(AsyncStorage.setItem).not.toHaveBeenCalled()
+    })
+
+    it('does not open the scanner without the camera permission', async () => {
+      mockCameraPermission('denied')
+      render(<Partner />)
+
+      await press('Scan QR code')
+
+      expect(mockScan).not.toHaveBeenCalled()
+      expect(Alert.alert).toHaveBeenCalledWith(
+        'Error',
+        expect.stringMatching(/allow drip to use the camera/)
+      )
     })
 
     it('does nothing when the scan is cancelled', async () => {

@@ -14,8 +14,8 @@ import {
   savePartnerSnapshot,
 } from '@/local-storage'
 import {
-  isMissingCameraPermission,
   isQrScannerAvailable,
+  MissingCameraPermissionError,
   scanQrCode,
 } from '@/native-modules/qr-scanner'
 import { Spacing } from '@/styles'
@@ -47,7 +47,7 @@ export const FollowPartner = () => {
       showToast(t('saved'))
     } catch (error) {
       alertError(
-        isMissingCameraPermission(error)
+        error instanceof MissingCameraPermissionError
           ? t('error.permission')
           : t('error.scan')
       )

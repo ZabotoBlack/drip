@@ -7,13 +7,12 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
-import com.google.zxing.client.android.Intents
 import com.journeyapps.barcodescanner.ScanIntentResult
 import com.journeyapps.barcodescanner.ScanOptions
 
 /**
  * Scans a QR code with ZXing, which works offline and without Google services. The camera
- * permission is requested by the scanner once it is opened.
+ * permission has to be granted before.
  */
 class QrScannerModule(private val context: ReactApplicationContext) :
   ReactContextBaseJavaModule(context) {
@@ -65,17 +64,11 @@ class QrScannerModule(private val context: ReactApplicationContext) :
   private fun finishScan(resultCode: Int, data: Intent?) {
     val promise = pendingScan ?: return
     pendingScan = null
-
-    if (data?.getBooleanExtra(Intents.Scan.MISSING_CAMERA_PERMISSION, false) == true) {
-      promise.reject(ERROR_PERMISSION, "The camera permission was denied")
-    } else {
-      promise.resolve(ScanIntentResult.parseActivityResult(resultCode, data).contents)
-    }
+    promise.resolve(ScanIntentResult.parseActivityResult(resultCode, data).contents)
   }
 
   private companion object {
     const val SCAN_REQUEST_CODE = 7341
     const val ERROR_UNAVAILABLE = "E_UNAVAILABLE"
-    const val ERROR_PERMISSION = "E_PERMISSION"
   }
 }
