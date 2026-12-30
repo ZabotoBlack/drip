@@ -112,6 +112,13 @@ android {
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+
+            // Fork only: test app that is installed next to the official drip app
+            if (project.hasProperty('testApp')) {
+                applicationIdSuffix ".partnertest"
+                signingConfig signingConfigs.debug
+                sourceSets.release.res.srcDirs += 'src/testApp/res'
+            }
         }
     }
 }

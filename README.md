@@ -1,3 +1,6 @@
+> **This is an unofficial, modified fork** (since December 2026) used to develop a partner feature for drip.
+> The original project is https://gitlab.com/bloodyhealth/drip. License: GPL-3.0-or-later, see [LICENSE](LICENSE).
+
 ## drip – open-source cycle tracking app
 
 A menstrual cycle tracking app that's open-source and leaves your data on your phone. Use it to track your menstrual cycle and/or for fertility awareness!
