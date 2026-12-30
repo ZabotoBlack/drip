@@ -45,6 +45,10 @@ export const pages = [
     parent: 'SettingsMenu',
   },
   {
+    component: 'Partner',
+    parent: 'SettingsMenu',
+  },
+  {
     component: 'Password',
     parent: 'SettingsMenu',
   },

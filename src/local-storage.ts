@@ -8,7 +8,12 @@ import {
   TEMP_SCALE_UNITS,
 } from './config'
 import { isLanguage, Language } from './i18n/constants'
-import { PeriodReminder, TemperatureReminder } from './notifications/types'
+import { PartnerSnapshot, toSnapshot } from './lib/partner/snapshot'
+import {
+  PartnerReminder,
+  PeriodReminder,
+  TemperatureReminder,
+} from './notifications/types'
 
 type Scale = { min: number; max: number }
 
@@ -66,6 +71,38 @@ export async function savePeriodReminder(
 ): Promise<void> {
   await AsyncStorage.setItem('periodReminder', JSON.stringify(reminder))
   periodReminderObservable.set(reminder)
+}
+
+export const partnerSnapshotObservable = Observable()
+setObvWithInitValue(
+  'partnerSnapshot',
+  partnerSnapshotObservable,
+  null,
+  toSnapshot
+).catch(() => partnerSnapshotObservable.set(null))
+
+export async function savePartnerSnapshot(
+  snapshot: PartnerSnapshot
+): Promise<void> {
+  await AsyncStorage.setItem('partnerSnapshot', JSON.stringify(snapshot))
+  partnerSnapshotObservable.set(snapshot)
+}
+
+export async function deletePartnerSnapshot(): Promise<void> {
+  await AsyncStorage.removeItem('partnerSnapshot')
+  partnerSnapshotObservable.set(null)
+}
+
+export const partnerReminderObservable = Observable()
+setObvWithInitValue('partnerReminder', partnerReminderObservable, {
+  enabled: false,
+}).catch(() => partnerReminderObservable.set({ enabled: false }))
+
+export async function savePartnerReminder(
+  reminder: PartnerReminder
+): Promise<void> {
+  await AsyncStorage.setItem('partnerReminder', JSON.stringify(reminder))
+  partnerReminderObservable.set(reminder)
 }
 
 export const periodPredictionObservable = Observable()

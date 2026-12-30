@@ -142,6 +142,15 @@ describe('useNotifications', () => {
       expect(actions.setCurrentPage).toHaveBeenCalledWith('TemperatureEditView')
     })
 
+    it('opens the partner page for a partner reminder', () => {
+      // Act
+      pressReminder('partner-1')
+
+      // Assert
+      expect(actions.setDate).not.toHaveBeenCalled()
+      expect(actions.setCurrentPage).toHaveBeenCalledWith('Partner')
+    })
+
     it('opens home for the period reminder', () => {
       // Act
       pressReminder('period')

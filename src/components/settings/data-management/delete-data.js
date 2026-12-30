@@ -10,7 +10,11 @@ import alertError from '../common/alert-error'
 
 import { clearDb, isDbEmpty } from '../../../db'
 import { showToast } from '../../helpers/general'
-import { hasEncryptionObservable } from '../../../local-storage'
+import {
+  deletePartnerSnapshot,
+  hasEncryptionObservable,
+  partnerSnapshotObservable,
+} from '../../../local-storage'
 import { EXPORT_FILE_NAME } from './constants'
 import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
@@ -35,7 +39,10 @@ const DeleteData = ({
   }
 
   const alertBeforeDeletion = async () => {
-    const hasNoData = isDbEmpty() && !(await fs.exists(exportedFilePath))
+    const hasNoData =
+      isDbEmpty() &&
+      !partnerSnapshotObservable.value &&
+      !(await fs.exists(exportedFilePath))
     if (hasNoData) {
       return alertError(t('error.noData'))
     }
@@ -66,6 +73,7 @@ const DeleteData = ({
       if (!isDbEmpty()) {
         clearDb()
       }
+      await deletePartnerSnapshot()
       await deleteExportedFile()
       showToast(t('success.message'))
     } catch {

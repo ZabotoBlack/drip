@@ -1,11 +1,12 @@
 import React from 'react'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import PropTypes from 'prop-types'
 
 import { AppText } from './common/app-text'
 import Asterisk from './common/asterisk'
 import Button from './common/button'
 import Footnote from './common/footnote'
+import { PartnerStatusText } from './settings/partner/partner-status-text'
 
 import { todayToFullDate } from './helpers/format-date'
 import cycleModule from '../lib/cycle'
@@ -16,6 +17,7 @@ import {
 } from './helpers/home'
 import {
   fertilityTrackingObservable,
+  partnerSnapshotObservable,
   periodPredictionObservable,
 } from '../local-storage'
 
@@ -39,6 +41,8 @@ const Home = ({ navigate, setDate }) => {
     isFertilityTrackingEnabled && getFertilityStatusForDay(todayDateString)
   const isPeriodPredictionEnabled = periodPredictionObservable.value
   const prediction = determinePredictionText(getPredictedMenses(), t)
+
+  const partnerSnapshot = partnerSnapshotObservable.value
 
   const cycleDayText = cycleDayNumber
     ? formatWithOrdinalSuffix(cycleDayNumber)
@@ -86,6 +90,23 @@ const Home = ({ navigate, setDate }) => {
         {t('labels.home.addDataForToday')}
       </Button>
       {phase && <Footnote color="light">{statusText}</Footnote>}
+
+      {/* display if the code of a partner has been scanned */}
+      {partnerSnapshot && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigate('Partner')}
+          style={styles.partner}
+        >
+          <AppText style={styles.whiteSubtitle}>
+            {t('sideMenu.settings.partner.follow.title')}
+          </AppText>
+          <PartnerStatusText
+            snapshot={partnerSnapshot}
+            style={styles.partnerText}
+          />
+        </Pressable>
+      )}
     </ScrollView>
   )
 }
@@ -105,6 +126,12 @@ const styles = StyleSheet.create({
     alignContent: 'flex-start',
     marginBottom: Spacing.tiny,
     marginTop: Spacing.small,
+  },
+  partner: {
+    marginTop: Spacing.large,
+  },
+  partnerText: {
+    color: Colors.turquoise,
   },
   title: {
     color: Colors.purpleLight,
