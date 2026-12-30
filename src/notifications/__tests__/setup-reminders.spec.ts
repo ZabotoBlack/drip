@@ -2,6 +2,8 @@ import notifee from 'react-native-notify-kit'
 import i18n from '@/i18n/i18n'
 import {
   advanceNoticeDaysObservable,
+  partnerReminderObservable,
+  partnerSnapshotObservable,
   periodReminderObservable,
   tempReminderObservable,
 } from '@/local-storage'
@@ -99,6 +101,28 @@ describe('setupReminders', () => {
     // Assert
     expect(notifee.cancelNotification).toHaveBeenCalledWith('temperature')
   })
+
+  it.each([
+    {
+      input: 'partner snapshot',
+      change: () => partnerSnapshotObservable.set(null),
+    },
+    {
+      input: 'partner reminder',
+      change: () => partnerReminderObservable.set({ enabled: false }),
+    },
+  ])(
+    'triggers only a partner reminder update when the $input changes',
+    async ({ change }) => {
+      // Act
+      change()
+      await flushPromises()
+
+      // Assert
+      expect(notifee.cancelNotification).toHaveBeenCalledWith('partner-0')
+      expect(notifee.cancelNotification).not.toHaveBeenCalledWith('period')
+    }
+  )
 
   it('refreshes both reminders when the app language changes', async () => {
     // Act

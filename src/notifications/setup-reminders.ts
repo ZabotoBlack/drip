@@ -3,6 +3,8 @@ import nothingChanged from '@/db/db-unchanged'
 import i18n from '@/i18n/i18n'
 import {
   advanceNoticeDaysObservable,
+  partnerReminderObservable,
+  partnerSnapshotObservable,
   periodReminderObservable,
   tempReminderObservable,
 } from '@/local-storage'
@@ -10,6 +12,7 @@ import {
 import { updateTemperatureReminder } from '@/notifications/temperature'
 import { TemperatureReminder } from '@/notifications/types'
 import { updatePeriodReminder } from '@/notifications/period'
+import { updatePartnerReminders } from '@/notifications/partner'
 
 const logError = (error: unknown): void =>
   console.error('Error updating reminder:', error)
@@ -22,6 +25,10 @@ const onTemperatureReminderChange = (reminder: TemperatureReminder): void => {
   updateTemperatureReminder(reminder).catch(logError)
 }
 
+const onPartnerInputChange = (): void => {
+  updatePartnerReminders().catch(logError)
+}
+
 const onBleedingDaysChange = (_: unknown, changes: unknown): void => {
   // realm also fires on registration and without actual changes
   if (!nothingChanged(changes)) onPeriodInputChange()
@@ -30,6 +37,7 @@ const onBleedingDaysChange = (_: unknown, changes: unknown): void => {
 export const refreshReminders = (): void => {
   onPeriodInputChange()
   onTemperatureReminderChange(tempReminderObservable.value)
+  onPartnerInputChange()
 }
 
 export const setupReminders = (): (() => void) => {
@@ -41,6 +49,8 @@ export const setupReminders = (): (() => void) => {
     periodReminderObservable(onPeriodInputChange, false),
     advanceNoticeDaysObservable(onPeriodInputChange, false),
     tempReminderObservable(onTemperatureReminderChange, false),
+    partnerSnapshotObservable(onPartnerInputChange, false),
+    partnerReminderObservable(onPartnerInputChange, false),
   ]
 
   return () => {

@@ -13,6 +13,8 @@ const openReminderScreen = (
   if (id === 'temperature') {
     setDate(LocalDate.now().toString())
     setCurrentPage('TemperatureEditView')
+  } else if (id?.startsWith('partner-')) {
+    setCurrentPage('Partner')
   } else {
     setCurrentPage('Home')
   }

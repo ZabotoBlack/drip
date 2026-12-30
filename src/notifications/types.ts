@@ -11,4 +11,11 @@ export type PeriodReminder = {
   enabled: boolean
 }
 
-export type ReminderId = 'period' | 'temperature'
+export type PartnerReminder = {
+  enabled: boolean
+  advanceNoticeDays?: number
+}
+
+export type PartnerReminderId = `partner-${0 | 1 | 2}`
+
+export type ReminderId = 'period' | 'temperature' | PartnerReminderId

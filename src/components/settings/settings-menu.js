@@ -10,6 +10,7 @@ const menuItems = [
   { label: 'customization', componentName: 'Customization' },
   { label: 'reminders', componentName: 'Reminders' },
   { label: 'dataManagement', componentName: 'DataManagement' },
+  { label: 'partner', componentName: 'Partner' },
   { label: 'password', componentName: 'Password' },
   { label: 'language', componentName: 'Language' },
 ]

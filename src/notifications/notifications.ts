@@ -11,6 +11,8 @@ import { Colors } from '@/styles'
 export interface ReminderContent {
   title: string
   body: string
+  /** defaults to the reminder id */
+  channelId?: string
   channelName: string
   importance: AndroidImportance
 }
@@ -29,14 +31,14 @@ export const requestPermission = async (): Promise<boolean> => {
 
 export const scheduleReminder = async (
   id: ReminderId,
-  { title, body, channelName, importance }: ReminderContent,
+  { title, body, channelId = id, channelName, importance }: ReminderContent,
   timestamp: number,
   repeatFrequency?: RepeatFrequency
 ): Promise<void> => {
   if (!(await isAuthorized())) return
 
-  const channelId = await notifee.createChannel({
-    id,
+  await notifee.createChannel({
+    id: channelId,
     name: channelName,
     importance,
   })
