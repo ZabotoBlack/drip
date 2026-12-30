@@ -79,7 +79,7 @@ setObvWithInitValue(
   partnerSnapshotObservable,
   null,
   toSnapshot
-)
+).catch(() => partnerSnapshotObservable.set(null))
 
 export async function savePartnerSnapshot(
   snapshot: PartnerSnapshot
@@ -96,7 +96,7 @@ export async function deletePartnerSnapshot(): Promise<void> {
 export const partnerReminderObservable = Observable()
 setObvWithInitValue('partnerReminder', partnerReminderObservable, {
   enabled: false,
-})
+}).catch(() => partnerReminderObservable.set({ enabled: false }))
 
 export async function savePartnerReminder(
   reminder: PartnerReminder
